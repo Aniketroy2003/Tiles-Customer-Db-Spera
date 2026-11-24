@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-surface font-sans text-navy antialiased;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn border-navy bg-navy text-white hover:bg-navy-700;
+  }
+  .btn-secondary {
+    @apply btn border-line bg-white text-navy hover:bg-surface;
+  }
+  .btn-danger {
+    @apply btn border-red-600 bg-red-600 text-white hover:bg-red-700;
+  }
+  .input {
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-navy placeholder:text-navy-300 focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy disabled:bg-surface;
+  }
+  .input-error {
+    @apply border-red-500 focus:border-red-500 focus:ring-red-500;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-navy-700;
+  }
+  .card {
+    @apply rounded-xl border border-line bg-white shadow-sm;
+  }
+  .eyebrow {
+    @apply font-mono text-xs uppercase tracking-[0.2em] text-navy-500;
+  }
+}
+
+/* ---------- Printing: A4 customer dossier ---------- */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11pt;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-dossier {
+    width: 100%;
+  }
+  .print-dossier table {
+    page-break-inside: auto;
+  }
+  .print-dossier tr {
+    page-break-inside: avoid;
+  }
+}
