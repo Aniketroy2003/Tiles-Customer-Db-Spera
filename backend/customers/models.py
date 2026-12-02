@@ -10,11 +10,11 @@ from .constants import INDIAN_STATE_CHOICES
 class Customer(models.Model):
     business_name = models.CharField(max_length=200)
     gst_number = models.CharField("Registration/GST number", max_length=20, blank=True, null=True)
-    city = models.CharField(max_length=100)
-    state = models.CharField(max_length=50, choices=INDIAN_STATE_CHOICES)
-    contact_person = models.CharField("Customer/contact person", max_length=200)
-    country_code = models.CharField(max_length=5, default="+91")
-    phone_number = models.CharField(max_length=10)
+    city = models.CharField(max_length=100,null=True, blank=True)
+    state = models.CharField(max_length=50, choices=INDIAN_STATE_CHOICES, null=True, blank=True)
+    contact_person = models.CharField("Customer/contact person", max_length=200,null=True, blank=True)
+    country_code = models.CharField(max_length=5, default="+91",null=True, blank=True)
+    phone_number = models.CharField(max_length=10,null=True, blank=True)
     remark = models.TextField(blank=True, default="Satisfied with the product")
     # ----------------status-----------------------------------
     class CustomerStatus(models.TextChoices):
