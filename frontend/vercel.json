@@ -1,5 +1,11 @@
+
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    {
+      "source": "/api/auth/csrf/",
+      "destination": "https://aniketroy.pythonanywhere.com/api/auth/csrf/"
+    },
     {
       "source": "/api/:path*",
       "destination": "https://aniketroy.pythonanywhere.com/api/:path*"
