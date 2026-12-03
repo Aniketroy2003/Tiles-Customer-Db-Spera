@@ -1,14 +1,10 @@
-
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    {
-      "source": "/api/auth/csrf/",
-      "destination": "https://aniketroy.pythonanywhere.com/api/auth/csrf/"
-    },
-    {
-      "source": "/api/:path*",
-      "destination": "https://aniketroy.pythonanywhere.com/api/:path*"
-    }
+    { "source": "/api/:a/", "destination": "https://aniketroy.pythonanywhere.com/api/:a/" },
+    { "source": "/api/:a/:b/", "destination": "https://aniketroy.pythonanywhere.com/api/:a/:b/" },
+    { "source": "/api/:a/:b/:c/", "destination": "https://aniketroy.pythonanywhere.com/api/:a/:b/:c/" },
+    { "source": "/api/:path*", "destination": "https://aniketroy.pythonanywhere.com/api/:path*" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
