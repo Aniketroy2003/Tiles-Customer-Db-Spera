@@ -11,9 +11,10 @@ from exports.services import HEADERS
 
 class ExportTests(TestCase):
     def setUp(self):
+        self.admin = make_admin()
         self.marketer = make_marketer(first_name="Mina", last_name="Shah")
         self.client = APIClient()
-        self.client.force_login(self.marketer)
+        self.client.force_login(self.admin)
         self.url = "/api/customers/export-xlsx/"
 
     def add_visit(self, customer, **overrides):
@@ -37,7 +38,13 @@ class ExportTests(TestCase):
             self.assertEqual(res.status_code, 400)
             self.assertIn("No customers selected", res.data["detail"])
 
-    def test_marketer_can_export_real_xlsx(self):
+    def test_marketer_blocked_from_export(self):
+        customer = make_customer(created_by=self.marketer)
+        self.client.force_login(self.marketer)
+        res = self.export([customer.id])
+        self.assertEqual(res.status_code, 403)
+
+    def test_admin_can_export_real_xlsx(self):
         customer = make_customer(created_by=self.marketer)
         res = self.export([customer.id])
         self.assertEqual(res.status_code, 200)

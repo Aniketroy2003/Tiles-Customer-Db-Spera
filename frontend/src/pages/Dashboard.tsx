@@ -14,11 +14,11 @@
 // import { useToast } from "../hooks/useToast";
 // import { customersApi, exportApi } from "../services/api";
 // import type { Customer, Paginated } from "../types";
-// import { INDIAN_STATES, PAGE_SIZE, VERDICT_LABELS } from "../utils/constants";
+// import { CUSTOMER_STATUS_LABELS, INDIAN_STATES, PAGE_SIZE, VERDICT_LABELS } from "../utils/constants";
 // import { getErrorMessage } from "../utils/errors";
 
 // export default function Dashboard() {
-//   const { user } = useAuth();
+//   const { user, isAdmin } = useAuth();
 //   const { notify } = useToast();
 
 //   const [searchInput, setSearchInput] = useState("");
@@ -230,6 +230,7 @@ import ErrorMessage from "../components/ErrorMessage";
 import Pagination from "../components/Pagination";
 import SearchBar from "../components/SearchBar";
 import Spinner from "../components/Spinner";
+import CallHistoryModal from "../components/CallHistoryModal";
 import VisitHistoryModal from "../components/VisitHistoryModal";
 import BulkCustomerImportModal from "../components/BulkCustomerImportModal";
 
@@ -239,17 +240,18 @@ import { useToast } from "../hooks/useToast";
 
 import { customersApi, exportApi } from "../services/api";
 import type { Customer, Paginated } from "../types";
-import { INDIAN_STATES, PAGE_SIZE, VERDICT_LABELS } from "../utils/constants";
+import { CUSTOMER_STATUS_LABELS, INDIAN_STATES, PAGE_SIZE, VERDICT_LABELS } from "../utils/constants";
 import { getErrorMessage } from "../utils/errors";
 
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { notify } = useToast();
 
   const [searchInput, setSearchInput] = useState("");
   const search = useDebounce(searchInput.trim(), 350);
   const [stateFilter, setStateFilter] = useState("");
   const [verdictFilter, setVerdictFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
 
   const [data, setData] = useState<Paginated<Customer> | null>(null);
@@ -260,6 +262,7 @@ export default function Dashboard() {
   const [selectingAll, setSelectingAll] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [visitsFor, setVisitsFor] = useState<Customer | null>(null);
+  const [callsFor, setCallsFor] = useState<Customer | null>(null);
 
   // Bulk import modal state
   const [bulkImportOpen, setBulkImportOpen] = useState(false);
@@ -267,11 +270,16 @@ export default function Dashboard() {
   const requestId = useRef(0);
 
   const filters = useMemo(
-    () => ({ search, state: stateFilter, verdict: verdictFilter }),
-    [search, stateFilter, verdictFilter],
+    () => ({
+      search,
+      state: stateFilter,
+      verdict: verdictFilter,
+      customer_status: statusFilter,
+    }),
+    [search, stateFilter, verdictFilter, statusFilter],
   );
 
-  const isFiltered = Boolean(search || stateFilter || verdictFilter);
+  const isFiltered = Boolean(search || stateFilter || verdictFilter || statusFilter);
 
   const load = useCallback(async () => {
     const id = ++requestId.current;
@@ -461,20 +469,40 @@ export default function Dashboard() {
 
           <option value="NONE">No visits yet</option>
         </select>
+
+        <select
+          aria-label="Filter by customer status"
+          className="input w-auto"
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">Any customer status</option>
+
+          {Object.entries(CUSTOMER_STATUS_LABELS).map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
+        </select>
       </div>
 
-      <CustomerSelection
-        pageCount={customers.length}
-        pageSelectedCount={pageSelectedCount}
-        totalMatching={data?.count ?? 0}
-        selectedCount={selected.size}
-        selectingAll={selectingAll}
-        exporting={exporting}
-        onTogglePage={togglePage}
-        onSelectAllMatching={selectAllMatching}
-        onClear={() => setSelected(new Set())}
-        onExport={exportSelected}
-      />
+      {isAdmin && (
+        <CustomerSelection
+          pageCount={customers.length}
+          pageSelectedCount={pageSelectedCount}
+          totalMatching={data?.count ?? 0}
+          selectedCount={selected.size}
+          selectingAll={selectingAll}
+          exporting={exporting}
+          onTogglePage={togglePage}
+          onSelectAllMatching={selectAllMatching}
+          onClear={() => setSelected(new Set())}
+          onExport={exportSelected}
+        />
+      )}
 
       <div className="mt-6">
         {error && <ErrorMessage message={error} onRetry={load} />}
@@ -500,8 +528,10 @@ export default function Dashboard() {
                 key={c.id}
                 customer={c}
                 selected={selected.has(c.id)}
+                selectable={isAdmin}
                 onToggleSelect={toggleOne}
                 onOpenVisits={setVisitsFor}
+                onOpenCalls={setCallsFor}
               />
             ))}
           </div>
@@ -520,6 +550,14 @@ export default function Dashboard() {
       <VisitHistoryModal
         customer={visitsFor}
         onClose={() => setVisitsFor(null)}
+        onChanged={() => {
+          void load();
+        }}
+      />
+
+      <CallHistoryModal
+        customer={callsFor}
+        onClose={() => setCallsFor(null)}
         onChanged={() => {
           void load();
         }}

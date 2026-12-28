@@ -2,7 +2,9 @@ from django.db.models import Q
 
 from visits.models import Verdict
 
-SEARCH_FIELDS = ["business_name", "gst_number", "contact_person", "city", "state", "phone_number"]
+from .models import Customer
+
+SEARCH_FIELDS = ["business_name", "gst_number", "contact_person", "salesperson", "city", "state", "phone_number"]
 ALLOWED_ORDERING = {
     "business_name", "city", "visit_count", "latest_visit_date", "created_at",
 }
@@ -30,6 +32,9 @@ def apply_filters(queryset, params):
         queryset = queryset.filter(latest_visit_verdict=verdict)
     elif verdict == "NONE":
         queryset = queryset.filter(visit_count=0)
+    customer_status = params.get("customer_status")
+    if customer_status in Customer.CustomerStatus.values:
+        queryset = queryset.filter(customer_status=customer_status)
     ordering = params.get("ordering")
     if ordering and ordering.lstrip("-") in ALLOWED_ORDERING:
         queryset = queryset.order_by(ordering, "-id")

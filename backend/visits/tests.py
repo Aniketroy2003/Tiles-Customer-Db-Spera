@@ -36,15 +36,15 @@ class VisitApiTests(TestCase):
         res = self.add(visit_number=7)
         self.assertEqual(res.data["visit_number"], 2)
 
-    def test_visit_limit_is_ten(self):
-        for _ in range(10):
+    def test_visit_limit_is_hundred(self):
+        for _ in range(100):
             self.assertEqual(self.add().status_code, 201)
         res = self.add()
         self.assertEqual(res.status_code, 400)
         self.assertIn("maximum", res.data["detail"])
-        self.assertEqual(CustomerVisit.objects.filter(customer=self.customer).count(), 10)
+        self.assertEqual(CustomerVisit.objects.filter(customer=self.customer).count(), 100)
         self.customer.refresh_from_db()
-        self.assertEqual(self.customer.visit_count, 10)
+        self.assertEqual(self.customer.visit_count, 100)
 
     def test_database_blocks_duplicate_and_out_of_range_numbers(self):
         self.add()
@@ -55,7 +55,7 @@ class VisitApiTests(TestCase):
             )
         with self.assertRaises(IntegrityError), transaction.atomic():
             CustomerVisit.objects.create(
-                customer=self.customer, visit_number=11, visit_date=date(2026, 1, 1),
+                customer=self.customer, visit_number=101, visit_date=date(2026, 1, 1),
                 visit_time=time(9, 0), verdict="INTERESTED",
             )
 
@@ -100,7 +100,7 @@ class VisitApiTests(TestCase):
         res = self.client.get("/api/customers/")
         row = res.data["results"][0]
         self.assertEqual(row["visit_count"], 1)
-        self.assertEqual(row["max_visits"], 10)
+        self.assertEqual(row["max_visits"], 100)
         self.assertEqual(row["latest_visit_verdict"], "INTERESTED")
 
     def test_marketer_cannot_edit_or_delete_visits(self):

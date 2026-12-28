@@ -1,23 +1,25 @@
-import type { Customer, Visit } from "../types";
+import type { Call, Customer, Visit } from "../types";
 import { VERDICT_LABELS } from "../utils/constants";
 import { formatDate, formatPhone, formatPrintDate, formatTime } from "../utils/format";
 
 interface PrintCustomerProps {
   customer: Customer;
   visits: Visit[];
+  calls: Call[];
 }
 
 /**
  * A4 business-report layout. Hidden on screen; shown only by @media print
  * (the on-screen page and the app header carry print:hidden / no-print).
  */
-export default function PrintCustomer({ customer: c, visits }: PrintCustomerProps) {
+export default function PrintCustomer({ customer: c, visits, calls }: PrintCustomerProps) {
   const rows: [string, string][] = [
     ["Business name", c.business_name],
     ["GST / Registration no.", c.gst_number || "—"],
     ["City", c.city],
     ["State", c.state],
     ["Contact person", c.contact_person],
+    ["Salesperson", c.salesperson || "—"],
     ["Phone number", formatPhone(c.country_code, c.phone_number)],
   ];
   return (
@@ -47,7 +49,7 @@ export default function PrintCustomer({ customer: c, visits }: PrintCustomerProp
       </table>
 
       <h3 className="mb-2 text-base font-semibold">
-        Visit history — {c.visit_count}/{c.max_visits} visits
+        Visit history — {c.visit_count} {c.visit_count === 1 ? "visit" : "visits"}
       </h3>
       {visits.length === 0 ? (
         <p className="text-sm">No visits recorded.</p>
@@ -72,6 +74,38 @@ export default function PrintCustomer({ customer: c, visits }: PrintCustomerProp
                 <td className="py-1.5 pr-2">{VERDICT_LABELS[v.verdict]}</td>
                 <td className="whitespace-pre-wrap py-1.5 pr-2">{v.remark || "—"}</td>
                 <td className="py-1.5">{v.created_by_name || "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <h3 className="mb-2 mt-6 text-base font-semibold">
+        Call history — {c.call_count} {c.call_count === 1 ? "call" : "calls"}
+      </h3>
+      {calls.length === 0 ? (
+        <p className="text-sm">No calls recorded.</p>
+      ) : (
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="border-y-2 border-black text-left">
+              <th className="py-1.5 pr-2">#</th>
+              <th className="py-1.5 pr-2">Date</th>
+              <th className="py-1.5 pr-2">Time</th>
+              <th className="py-1.5 pr-2">Verdict</th>
+              <th className="py-1.5 pr-2">Remark</th>
+              <th className="py-1.5">Recorded by</th>
+            </tr>
+          </thead>
+          <tbody>
+            {calls.map((cl) => (
+              <tr key={cl.id} className="border-b border-gray-400 align-top">
+                <td className="py-1.5 pr-2">{cl.call_number}</td>
+                <td className="whitespace-nowrap py-1.5 pr-2">{formatDate(cl.call_date)}</td>
+                <td className="whitespace-nowrap py-1.5 pr-2">{formatTime(cl.call_time)}</td>
+                <td className="py-1.5 pr-2">{VERDICT_LABELS[cl.verdict]}</td>
+                <td className="whitespace-pre-wrap py-1.5 pr-2">{cl.remark || "—"}</td>
+                <td className="py-1.5">{cl.created_by_name || "—"}</td>
               </tr>
             ))}
           </tbody>

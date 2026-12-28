@@ -1,6 +1,6 @@
 import axios from "axios";
 import type {
-  Customer, CustomerInput, CustomerQuery, Me, Paginated, User, UserInput, Visit, VisitInput,
+  Call, CallInput, Customer, CustomerImage, CustomerInput, CustomerQuery, Me, Paginated, User, UserInput, Visit, VisitInput,
 } from "../types";
 
 export const http = axios.create({
@@ -60,6 +60,16 @@ export const customersApi = {
   visits: (id: number | string) => http.get<Visit[]>(`/customers/${id}/visits/`).then((r) => r.data),
   addVisit: (id: number | string, data: VisitInput) =>
     http.post<Visit>(`/customers/${id}/visits/`, data).then((r) => r.data),
+  calls: (id: number | string) => http.get<Call[]>(`/customers/${id}/calls/`).then((r) => r.data),
+  addCall: (id: number | string, data: CallInput) =>
+    http.post<Call>(`/customers/${id}/calls/`, data).then((r) => r.data),
+  uploadImages: (id: number | string, files: File[]) => {
+    const body = new FormData();
+    files.forEach((file) => body.append("images", file));
+    return http.post<CustomerImage[]>(`/customers/${id}/images/`, body).then((r) => r.data);
+  },
+  deleteImage: (id: number | string, imageId: number) =>
+    http.delete(`/customers/${id}/images/${imageId}/`),
 
   previewBulkImport: (file: File) => {
     const body = new FormData();
@@ -84,6 +94,11 @@ export const customersApi = {
 export const visitsApi = {
   update: (id: number, data: Partial<VisitInput>) => http.patch<Visit>(`/visits/${id}/`, data).then((r) => r.data),
   remove: (id: number) => http.delete(`/visits/${id}/`),
+};
+
+export const callsApi = {
+  update: (id: number, data: Partial<CallInput>) => http.patch<Call>(`/calls/${id}/`, data).then((r) => r.data),
+  remove: (id: number) => http.delete(`/calls/${id}/`),
 };
 
 export const usersApi = {

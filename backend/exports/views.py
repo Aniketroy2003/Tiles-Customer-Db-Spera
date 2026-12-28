@@ -1,10 +1,10 @@
 from django.http import HttpResponse
 from django.utils import timezone
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.permissions import IsAdminRole
 from customers.models import Customer
 
 from .services import build_customers_workbook
@@ -16,7 +16,7 @@ MAX_EXPORT_ROWS = 10000
 class ExportCustomersXlsxView(APIView):
     """POST {"ids": [1, 2, 3]} -> .xlsx with one row per selected customer."""
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAdminRole]
 
     def post(self, request):
         ids = request.data.get("ids")

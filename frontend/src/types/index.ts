@@ -29,6 +29,15 @@ export interface UserInput {
   password?: string;
 }
 
+export interface CustomerImage {
+  id: number;
+  image: string;
+  url: string;
+  uploaded_by: number | null;
+  uploaded_by_name: string;
+  created_at: string;
+}
+
 export interface Customer {
   id: number;
   business_name: string;
@@ -36,6 +45,7 @@ export interface Customer {
   city: string;
   state: string;
   contact_person: string;
+  salesperson: string;
   country_code: string;
   phone_number: string;
   remark: string;
@@ -47,6 +57,14 @@ export interface Customer {
   latest_visit_time: string | null;
   latest_visit_verdict: Verdict | "";
   latest_visit_remark: string;
+  call_count: number;
+  max_calls: number;
+  latest_call_date: string | null;
+  latest_call_time: string | null;
+  latest_call_verdict: Verdict | "";
+  latest_call_remark: string;
+  images: CustomerImage[];
+  max_images: number;
   created_by: number | null;
   created_by_name: string;
   created_at: string;
@@ -59,6 +77,7 @@ export interface CustomerInput {
   city: string;
   state: string;
   contact_person: string;
+  salesperson: string;
   country_code: string;
   phone_number: string;
   remark: string;
@@ -85,6 +104,26 @@ export interface VisitInput {
   remark: string;
 }
 
+export interface Call {
+  id: number;
+  customer: number;
+  call_number: number;
+  call_date: string;
+  call_time: string;
+  verdict: Verdict;
+  remark: string;
+  created_by: number | null;
+  created_by_name: string;
+  created_at: string;
+}
+
+export interface CallInput {
+  call_date: string;
+  call_time: string;
+  verdict: Verdict | "";
+  remark: string;
+}
+
 export interface Paginated<T> {
   count: number;
   next: string | null;
@@ -98,5 +137,6 @@ export interface CustomerQuery {
   search?: string;
   state?: string;
   verdict?: string;
+  customer_status?: string;
   ordering?: string;
 }

@@ -1,7 +1,10 @@
 import { ArrowLeft, Pencil, Plus, Printer, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import AddCallModal from "../components/AddCallModal";
 import AddVisitModal from "../components/AddVisitModal";
+import CallHistory from "../components/CallHistory";
+import CustomerImagesSection from "../components/CustomerImagesSection";
 import ErrorMessage from "../components/ErrorMessage";
 import Modal from "../components/Modal";
 import PrintCustomer from "../components/PrintCustomer";
@@ -11,7 +14,7 @@ import VisitHistory from "../components/VisitHistory";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "../hooks/useToast";
 import { customersApi } from "../services/api";
-import type { Customer, Visit } from "../types";
+import type { Call, Customer, Visit } from "../types";
 import { getErrorMessage } from "../utils/errors";
 import { formatDate, formatPhone, formatTime } from "../utils/format";
 
@@ -32,18 +35,21 @@ export default function CustomerDetails() {
 
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [visits, setVisits] = useState<Visit[]>([]);
+  const [calls, setCalls] = useState<Call[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [addingCall, setAddingCall] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
     if (!id) return;
     try {
-      const [c, v] = await Promise.all([customersApi.get(id), customersApi.visits(id)]);
+      const [c, v, cl] = await Promise.all([customersApi.get(id), customersApi.visits(id), customersApi.calls(id)]);
       setCustomer(c);
       setVisits(v);
+      setCalls(cl);
       setError(null);
     } catch (err) {
       setError(getErrorMessage(err));
@@ -96,6 +102,9 @@ export default function CustomerDetails() {
             <button className="btn-secondary" onClick={() => setAdding(true)} disabled={visits.length >= c.max_visits}>
               <Plus className="h-4 w-4" /> Add Visit
             </button>
+            <button className="btn-secondary" onClick={() => setAddingCall(true)} disabled={calls.length >= c.max_calls}>
+              <Plus className="h-4 w-4" /> Add Call
+            </button>
             <button className="btn-secondary" onClick={() => window.print()}>
               <Printer className="h-4 w-4" /> Print Customer
             </button>
@@ -115,12 +124,17 @@ export default function CustomerDetails() {
               {c.gst_number ? <span className="font-mono text-sm">{c.gst_number}</span> : "—"}
             </Detail>
             <Detail label="Customer name">{c.contact_person}</Detail>
+            <Detail label="Salesperson">{c.salesperson || "—"}</Detail>
             <Detail label="Phone"><span className="font-mono text-sm">{formatPhone(c.country_code, c.phone_number)}</span></Detail>
             <Detail label="City">{c.city}</Detail>
             <Detail label="State">{c.state}</Detail>
             <Detail label="Latest visit">
               <span className="mr-2">{formatDate(c.latest_visit_date)}{c.latest_visit_time ? `, ${formatTime(c.latest_visit_time)}` : ""}</span>
               <VerdictBadge verdict={c.latest_visit_verdict} />
+            </Detail>
+            <Detail label="Latest call">
+              <span className="mr-2">{formatDate(c.latest_call_date)}{c.latest_call_time ? `, ${formatTime(c.latest_call_time)}` : ""}</span>
+              <VerdictBadge verdict={c.latest_call_verdict} />
             </Detail>
             <Detail label="Created by">{c.created_by_name || "—"}</Detail>
             <Detail label="Created">{formatDate(c.created_at.slice(0, 10))}</Detail>
@@ -132,7 +146,15 @@ export default function CustomerDetails() {
           </div>
         </section>
 
-        <section className="card p-5 sm:p-6">
+        <CustomerImagesSection
+          customerId={c.id}
+          images={c.images}
+          maxImages={c.max_images}
+          isAdmin={isAdmin}
+          onChanged={load}
+        />
+
+        <section className="card mb-6 p-5 sm:p-6">
           <h2 className="mb-4 text-lg font-semibold">Visit history</h2>
           <VisitHistory
             customerId={c.id}
@@ -144,7 +166,20 @@ export default function CustomerDetails() {
           />
         </section>
 
+        <section className="card p-5 sm:p-6">
+          <h2 className="mb-4 text-lg font-semibold">Call history</h2>
+          <CallHistory
+            customerId={c.id}
+            calls={calls}
+            maxCalls={c.max_calls}
+            isAdmin={isAdmin}
+            onAddClick={() => setAddingCall(true)}
+            onChanged={load}
+          />
+        </section>
+
         <AddVisitModal open={adding} customerId={c.id} onClose={() => setAdding(false)} onSaved={load} />
+        <AddCallModal open={addingCall} customerId={c.id} onClose={() => setAddingCall(false)} onSaved={load} />
 
         <Modal open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Delete customer?">
           <p className="text-sm text-navy-700">
@@ -158,7 +193,7 @@ export default function CustomerDetails() {
       </div>
 
       {/* Print view: only this is visible in @media print. */}
-      <PrintCustomer customer={c} visits={visits} />
+      <PrintCustomer customer={c} visits={visits} calls={calls} />
     </>
   );
 }

@@ -1,6 +1,6 @@
 # TileCRM
 
-CRM for a tile manufacturing & export business: customer directory, visit log (max 10 visits per customer),
+CRM for a tile manufacturing & export business: customer directory, visit log (max 100 visits per customer),
 printable A4 customer dossier, XLSX export, and admin-only user management.
 
 **Stack:** Django 5.2 + Django REST Framework (session auth, SQLite) · React 18 + Vite + TypeScript + Tailwind CSS 3 · openpyxl.
@@ -79,9 +79,9 @@ npm run build       # production bundle in frontend/dist
 - **Selection + export** – checkbox per card, "Select this page", "Select all N matching" (calls `GET /api/customers/ids/` with the
   current search/filters), selection kept across pages. `POST /api/customers/export-xlsx/` with `{"ids":[…]}` builds a real `.xlsx`
   with openpyxl: bold header, filters, frozen header row, column widths, real Excel dates, **one row per customer with only the latest visit**.
-- **Visits** – `POST /api/customers/{id}/visits/`. Visit number is generated server-side. The 10-visit limit is enforced by a row lock
+- **Visits** – `POST /api/customers/{id}/visits/`. Visit number is generated server-side. The 100-visit limit is enforced by a row lock
   inside a transaction (SQLite uses `IMMEDIATE` transactions), plus database constraints (`UNIQUE(customer, visit_number)` and
-  `CHECK(visit_number BETWEEN 1 AND 10)`), so simultaneous requests cannot exceed 10. "Latest visit" is the greatest (date, time), not the newest row.
+  `CHECK(visit_number BETWEEN 1 AND 100)`), so simultaneous requests cannot exceed 100. "Latest visit" is the greatest (date, time), not the newest row.
   When an admin deletes a visit the remaining visits are renumbered 1..N.
 - **Printing** – "Print Customer" on the details page calls `window.print()`. `PrintCustomer.tsx` is hidden on screen and is the only
   thing shown in `@media print`; header, buttons and modals are hidden; `@page` is A4.

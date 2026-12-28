@@ -1,5 +1,6 @@
 from io import BytesIO
 
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.http import HttpResponse
 from rest_framework import status, viewsets
@@ -10,14 +11,17 @@ from rest_framework.response import Response
 from openpyxl import Workbook, load_workbook
 
 from accounts.permissions import IsAdminRole
+from calls.serializers import CallSerializer
+from calls.services import create_call
 from visits.serializers import VisitSerializer
 from visits.services import create_visit
 
-from .constants import INDIAN_STATES
+from .constants import INDIAN_STATES, MAX_CUSTOMER_IMAGES
 from .filters import apply_filters
-from .models import Customer
+from .images import optimize_image_to_max_size
+from .models import Customer, CustomerImage
 from .pagination import CustomerPagination
-from .serializers import CustomerSerializer
+from .serializers import CustomerImageSerializer, CustomerSerializer
 
 
 IMPORT_COLUMNS = ["Business Name", "Customer Name", "Phone Number", "City", "State"]
@@ -49,13 +53,13 @@ class CustomerViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post", "patch", "put", "delete", "head", "options"]
 
     def get_queryset(self):
-        queryset = Customer.objects.select_related("created_by")
+        queryset = Customer.objects.select_related("created_by").prefetch_related("images__uploaded_by")
         if self.action in {"list", "ids"}:
             queryset = apply_filters(queryset, self.request.query_params)
         return queryset
 
     def get_permissions(self):
-        if self.action == "destroy":
+        if self.action in {"destroy", "delete_image"}:
             return [IsAdminRole()]
         return [IsAuthenticated()]
 
@@ -218,6 +222,78 @@ class CustomerViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_409_CONFLICT,
             )
         return Response(VisitSerializer(visit).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["get", "post"], url_path="calls")
+    def customer_calls(self, request, pk=None):
+        customer = self.get_object()
+        if request.method == "GET":
+            calls = customer.calls.select_related("created_by").order_by(
+                "call_date", "call_time", "id"
+            )
+            return Response(CallSerializer(calls, many=True).data)
+
+        serializer = CallSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            call = create_call(customer.pk, request.user, serializer.validated_data)
+        except IntegrityError:
+            return Response(
+                {"detail": "Another call was recorded at the same moment. Please refresh and retry."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        return Response(CallSerializer(call).data, status=status.HTTP_201_CREATED)
+
+    @action(
+        detail=True, methods=["post"], url_path="images",
+        parser_classes=[MultiPartParser, FormParser],
+    )
+    def upload_images(self, request, pk=None):
+        customer = self.get_object()
+        files = request.FILES.getlist("images") or (
+            [request.FILES["image"]] if "image" in request.FILES else []
+        )
+        if not files:
+            return Response({"detail": "Please choose at least one image."}, status=400)
+
+        with transaction.atomic():
+            locked = Customer.objects.select_for_update().get(pk=customer.pk)
+            existing = locked.images.count()
+            if existing + len(files) > MAX_CUSTOMER_IMAGES:
+                remaining = max(0, MAX_CUSTOMER_IMAGES - existing)
+                return Response(
+                    {"detail": f"Maximum of {MAX_CUSTOMER_IMAGES} images per customer. You can upload {remaining} more."},
+                    status=400,
+                )
+
+            processed_files = []
+            for uploaded in files:
+                try:
+                    processed_files.append(optimize_image_to_max_size(uploaded))
+                except ValidationError as exc:
+                    return Response({"detail": exc.messages[0]}, status=400)
+
+            created = [
+                CustomerImage.objects.create(
+                    customer=locked,
+                    image=processed,
+                    uploaded_by=request.user,
+                )
+                for processed in processed_files
+            ]
+
+        return Response(CustomerImageSerializer(created, many=True).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["delete"], url_path=r"images/(?P<image_id>\d+)")
+    def delete_image(self, request, pk=None, image_id=None):
+        customer = self.get_object()
+        image = customer.images.filter(pk=image_id).first()
+        if not image:
+            return Response({"detail": "Image not found."}, status=404)
+        file_field = image.image
+        image.delete()
+        if file_field:
+            file_field.delete(save=False)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 # from django.db import IntegrityError
 # from rest_framework import status, viewsets

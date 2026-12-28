@@ -3,13 +3,32 @@ import re
 
 from rest_framework import serializers
 
-from .constants import MAX_VISITS
-from .models import Customer
+from .constants import MAX_CALLS, MAX_CUSTOMER_IMAGES, MAX_VISITS
+from .models import Customer, CustomerImage
+
+
+class CustomerImageSerializer(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
+    uploaded_by_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CustomerImage
+        fields = ["id", "image", "url", "uploaded_by", "uploaded_by_name", "created_at"]
+        read_only_fields = ["id", "uploaded_by", "created_at"]
+
+    def get_url(self, obj) -> str:
+        return obj.image.url if obj.image else ""
+
+    def get_uploaded_by_name(self, obj) -> str:
+        return obj.uploaded_by.display_name if obj.uploaded_by else ""
 
 
 class CustomerSerializer(serializers.ModelSerializer):
     created_by_name = serializers.SerializerMethodField()
     max_visits = serializers.SerializerMethodField()
+    max_calls = serializers.SerializerMethodField()
+    max_images = serializers.SerializerMethodField()
+    images = CustomerImageSerializer(many=True, read_only=True)
 
     customer_status_display = serializers.CharField(
         source="get_customer_status_display",
@@ -26,6 +45,7 @@ class CustomerSerializer(serializers.ModelSerializer):
             "city",
             "state",
             "contact_person",
+            "salesperson",
             "country_code",
             "phone_number",
             "remark",
@@ -37,6 +57,14 @@ class CustomerSerializer(serializers.ModelSerializer):
             "latest_visit_time",
             "latest_visit_verdict",
             "latest_visit_remark",
+            "call_count",
+            "max_calls",
+            "latest_call_date",
+            "latest_call_time",
+            "latest_call_verdict",
+            "latest_call_remark",
+            "images",
+            "max_images",
             "created_by",
             "created_by_name",
             "created_at",
@@ -50,6 +78,13 @@ class CustomerSerializer(serializers.ModelSerializer):
             "latest_visit_time",
             "latest_visit_verdict",
             "latest_visit_remark",
+            "call_count",
+            "latest_call_date",
+            "latest_call_time",
+            "latest_call_verdict",
+            "latest_call_remark",
+            "images",
+            "max_images",
             "created_by",
             "created_at",
             "updated_at",
@@ -60,6 +95,7 @@ class CustomerSerializer(serializers.ModelSerializer):
             "city": {"required": False, "allow_null": True},
             "state": {"required": False, "allow_null": True},
             "contact_person": {"required": False, "allow_null": True},
+            "salesperson": {"required": False, "allow_null": True},
             "country_code": {"required": False, "allow_null": True},
             "phone_number": {"required": False, "allow_null": True},
         }
@@ -69,6 +105,12 @@ class CustomerSerializer(serializers.ModelSerializer):
 
     def get_max_visits(self, obj) -> int:
         return MAX_VISITS
+
+    def get_max_calls(self, obj) -> int:
+        return MAX_CALLS
+
+    def get_max_images(self, obj) -> int:
+        return MAX_CUSTOMER_IMAGES
 
     def validate_country_code(self, value):
         if value is None or value == "":

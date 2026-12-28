@@ -1,6 +1,9 @@
 import type { Verdict } from "../types";
 
-export const MAX_VISITS = 10;
+export const MAX_VISITS = 100;
+export const MAX_CALLS = 100;
+export const MAX_CUSTOMER_IMAGES = 5;
+export const MAX_IMAGE_SIZE_MB = 1;
 export const PAGE_SIZE = 12;
 
 export const INDIAN_STATES = [

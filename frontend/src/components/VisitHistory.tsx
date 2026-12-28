@@ -45,7 +45,7 @@ export default function VisitHistory({ customerId, visits, maxVisits, isAdmin, o
     <section aria-label="Visit history">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p className="font-mono text-sm">
-          {visits.length}/{maxVisits} visits
+          {visits.length} {visits.length === 1 ? "visit" : "visits"}
         </p>
         <button
           type="button"
