@@ -4,7 +4,6 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import AddCallModal from "../components/AddCallModal";
 import AddVisitModal from "../components/AddVisitModal";
 import CallHistory from "../components/CallHistory";
-import CustomerImagesSection from "../components/CustomerImagesSection";
 import ErrorMessage from "../components/ErrorMessage";
 import Modal from "../components/Modal";
 import PrintCustomer from "../components/PrintCustomer";
@@ -145,14 +144,6 @@ export default function CustomerDetails() {
             <p className="mt-1 whitespace-pre-wrap">{c.remark || "Satisfied with the product"}</p>
           </div>
         </section>
-
-        <CustomerImagesSection
-          customerId={c.id}
-          images={c.images}
-          maxImages={c.max_images}
-          isAdmin={isAdmin}
-          onChanged={load}
-        />
 
         <section className="card mb-6 p-5 sm:p-6">
           <h2 className="mb-4 text-lg font-semibold">Visit history</h2>

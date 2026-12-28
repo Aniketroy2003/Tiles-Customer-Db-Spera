@@ -33,18 +33,9 @@ export default function CustomerFormPage() {
     };
   }, [editing, id]);
 
-  const submit = async (data: CustomerInput, pendingImages: File[]) => {
+  const submit = async (data: CustomerInput) => {
     // Edit = PATCH on the same id, so an edit can never create a second customer.
     const saved = editing ? await customersApi.update(id, data) : await customersApi.create(data);
-    if (pendingImages.length > 0) {
-      try {
-        await customersApi.uploadImages(saved.id, pendingImages);
-      } catch (err) {
-        notify("error", `Customer saved, but image upload failed: ${getErrorMessage(err)}`);
-        navigate(`/customers/${saved.id}`);
-        return;
-      }
-    }
     notify("success", editing ? "Customer updated." : "Customer created.");
     navigate(`/customers/${saved.id}`);
   };

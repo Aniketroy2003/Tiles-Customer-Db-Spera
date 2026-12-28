@@ -1,14 +1,14 @@
-import { Loader2, Upload, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { Loader2 } from "lucide-react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import type { Customer, CustomerInput } from "../types";
-import { COUNTRY_CODES, INDIAN_STATES, MAX_CUSTOMER_IMAGES, MAX_IMAGE_SIZE_MB } from "../utils/constants";
+import { COUNTRY_CODES, INDIAN_STATES } from "../utils/constants";
 import { getErrorMessage, getFieldErrors } from "../utils/errors";
 
 interface CustomerFormProps {
   /** Existing customer when editing; omit when creating. */
   initial?: Customer;
   submitLabel: string;
-  onSubmit: (data: CustomerInput, pendingImages: File[]) => Promise<void>;
+  onSubmit: (data: CustomerInput) => Promise<void>;
   onCancel: () => void;
 }
 
@@ -62,40 +62,6 @@ export default function CustomerForm({ initial, submitLabel, onSubmit, onCancel 
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [pendingImages, setPendingImages] = useState<File[]>([]);
-  const [imageError, setImageError] = useState<string | null>(null);
-  const imageInputRef = useRef<HTMLInputElement | null>(null);
-
-  const existingImageCount = initial?.images?.length ?? 0;
-  const maxImages = initial?.max_images ?? MAX_CUSTOMER_IMAGES;
-  const remainingSlots = Math.max(0, maxImages - existingImageCount - pendingImages.length);
-
-  const previews = useMemo(
-    () => pendingImages.map((file) => ({ file, url: URL.createObjectURL(file) })),
-    [pendingImages],
-  );
-  useEffect(() => {
-    return () => {
-      previews.forEach((p) => URL.revokeObjectURL(p.url));
-    };
-  }, [previews]);
-
-  const handleImagePick = (e: ChangeEvent<HTMLInputElement>) => {
-    const picked = Array.from(e.target.files ?? []);
-    e.target.value = "";
-    if (!picked.length) return;
-    if (picked.length > remainingSlots) {
-      setImageError(`Maximum of ${maxImages} images per customer. You can add ${remainingSlots} more.`);
-      return;
-    }
-    setImageError(null);
-    setPendingImages((prev) => [...prev, ...picked]);
-  };
-
-  const removePendingImage = (index: number) => {
-    setImageError(null);
-    setPendingImages((prev) => prev.filter((_, i) => i !== index));
-  };
 
   const set = <K extends keyof CustomerInput>(key: K, value: CustomerInput[K]) =>
     setValues((v) => ({ ...v, [key]: value }));
@@ -111,17 +77,14 @@ export default function CustomerForm({ initial, submitLabel, onSubmit, onCancel 
 
     setSaving(true);
     try {
-      await onSubmit(
-        {
-          ...values,
-          business_name: values.business_name.trim(),
-          city: values.city.trim(),
-          contact_person: values.contact_person.trim(),
-          salesperson: values.salesperson.trim(),
-          gst_number: values.gst_number.trim(),
-        },
-        pendingImages,
-      );
+      await onSubmit({
+        ...values,
+        business_name: values.business_name.trim(),
+        city: values.city.trim(),
+        contact_person: values.contact_person.trim(),
+        salesperson: values.salesperson.trim(),
+        gst_number: values.gst_number.trim(),
+      });
     } catch (err) {
       setErrors(getFieldErrors(err) as Errors);
       setFormError(getErrorMessage(err));
@@ -199,52 +162,6 @@ export default function CustomerForm({ initial, submitLabel, onSubmit, onCancel 
       <Field id="remark" label="Remark" error={errors.remark}>
         <textarea id="remark" rows={4} className="input" value={values.remark} onChange={(e) => set("remark", e.target.value)} />
       </Field>
-      <div>
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <label className="label mb-0">
-            Business cards/Factory sites <span className="font-normal text-navy-500">({existingImageCount + pendingImages.length}/{maxImages}, auto-optimized to {MAX_IMAGE_SIZE_MB} MB)</span>
-          </label>
-          <input
-            ref={imageInputRef}
-            type="file"
-            accept="image/*"
-            multiple
-            className="hidden"
-            onChange={handleImagePick}
-          />
-          <button
-            type="button"
-            className="btn-secondary"
-            disabled={remainingSlots === 0 || saving}
-            onClick={() => imageInputRef.current?.click()}
-          >
-            <Upload className="h-4 w-4" /> Add Images
-          </button>
-        </div>
-        {imageError && <p className="mb-2 text-xs text-red-600">{imageError}</p>}
-        {previews.length > 0 && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            {previews.map((p, index) => (
-              <div key={`${p.file.name}-${index}`} className="relative overflow-hidden rounded-lg border border-line bg-surface">
-                <img src={p.url} alt={p.file.name} className="aspect-square w-full object-cover" />
-                <button
-                  type="button"
-                  onClick={() => removePendingImage(index)}
-                  aria-label={`Remove ${p.file.name}`}
-                  className="absolute right-1.5 top-1.5 rounded-full bg-white/90 p-1 text-navy-700 shadow hover:bg-white"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-        {existingImageCount > 0 && (
-          <p className="mt-2 text-xs text-navy-500">
-            {existingImageCount} existing image{existingImageCount === 1 ? "" : "s"} can be viewed or deleted on the customer details page.
-          </p>
-        )}
-      </div>
       <div className="flex justify-end gap-3 border-t border-line pt-4">
         <button type="button" className="btn-secondary" onClick={onCancel} disabled={saving}>Cancel</button>
         <button type="submit" className="btn-primary" disabled={saving}>

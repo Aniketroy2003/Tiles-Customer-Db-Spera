@@ -160,53 +160,6 @@ class CustomerApiTests(TestCase):
         search = self.client.get("/api/customers/", {"search": "vikram"})
         self.assertEqual(search.data["count"], 1)
 
-    def test_customer_images_upload_limit_and_delete(self):
-        from io import BytesIO
-        from django.core.files.uploadedfile import SimpleUploadedFile
-        from PIL import Image
-
-        def make_png(name: str):
-            buf = BytesIO()
-            Image.new("RGB", (64, 64), (100, 140, 200)).save(buf, format="PNG")
-            return SimpleUploadedFile(name, buf.getvalue(), content_type="image/png")
-
-        customer = make_customer()
-        url = f"/api/customers/{customer.id}/images/"
-        res = self.client.post(url, {"images": [make_png(f"img{i}.png") for i in range(5)]}, format="multipart")
-        self.assertEqual(res.status_code, 201, res.data)
-        self.assertEqual(len(res.data), 5)
-
-        over = self.client.post(url, {"images": [make_png("img6.png")]}, format="multipart")
-        self.assertEqual(over.status_code, 400)
-        self.assertIn("Maximum of 5", over.data["detail"])
-
-        image_id = res.data[0]["id"]
-        # Marketer cannot delete images; admin can.
-        self.assertEqual(self.client.delete(f"{url}{image_id}/").status_code, 403)
-        self.client.force_login(self.admin)
-        delete_res = self.client.delete(f"{url}{image_id}/")
-        self.assertEqual(delete_res.status_code, 204)
-        self.assertEqual(self.client.get(f"/api/customers/{customer.id}/").data["images"].__len__(), 4)
-
-    def test_large_image_optimized_to_max_1mb(self):
-        from io import BytesIO
-        import os
-        from django.core.files.uploadedfile import SimpleUploadedFile
-        from PIL import Image
-        from customers.constants import MAX_IMAGE_BYTES
-        from customers.images import optimize_image_to_max_size
-
-        # Random noise BMP > 1 MB to guarantee optimization kicks in
-        raw = os.urandom(2000 * 1000 * 3)
-        img = Image.frombytes("RGB", (2000, 1000), raw)
-        buf = BytesIO()
-        img.save(buf, format="BMP")
-        self.assertGreater(len(buf.getvalue()), MAX_IMAGE_BYTES)
-
-        uploaded = SimpleUploadedFile("big.bmp", buf.getvalue(), content_type="image/bmp")
-        optimized = optimize_image_to_max_size(uploaded, max_bytes=MAX_IMAGE_BYTES)
-        self.assertLessEqual(optimized.size, MAX_IMAGE_BYTES)
-
     def test_ids_endpoint_returns_all_matching_ids(self):
         for i in range(15):
             make_customer(business_name=f"Match {i}")

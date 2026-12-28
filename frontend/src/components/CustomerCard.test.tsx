@@ -13,7 +13,6 @@ const customer: Customer = {
   latest_visit_verdict: "INTERESTED", latest_visit_remark: "",
   call_count: 1, max_calls: 100, latest_call_date: "2026-11-23", latest_call_time: "11:00:00",
   latest_call_verdict: "NOT_INTERESTED", latest_call_remark: "",
-  images: [], max_images: 5,
   created_by: 1, created_by_name: "Admin",
   created_at: "2026-11-01T10:00:00Z", updated_at: "2026-11-01T10:00:00Z",
 };

@@ -106,22 +106,3 @@ class Customer(models.Model):
                 "latest_call_remark",
             ]
         )
-
-
-class CustomerImage(models.Model):
-    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name="images")
-    image = models.ImageField(upload_to="customer_images/%Y/%m/")
-    uploaded_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        null=True,
-        blank=True,
-        on_delete=models.SET_NULL,
-        related_name="customer_images_uploaded",
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["created_at", "id"]
-
-    def __str__(self) -> str:
-        return f"{self.customer_id} image #{self.pk}"

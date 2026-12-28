@@ -29,15 +29,6 @@ export interface UserInput {
   password?: string;
 }
 
-export interface CustomerImage {
-  id: number;
-  image: string;
-  url: string;
-  uploaded_by: number | null;
-  uploaded_by_name: string;
-  created_at: string;
-}
-
 export interface Customer {
   id: number;
   business_name: string;
@@ -63,8 +54,6 @@ export interface Customer {
   latest_call_time: string | null;
   latest_call_verdict: Verdict | "";
   latest_call_remark: string;
-  images: CustomerImage[];
-  max_images: number;
   created_by: number | null;
   created_by_name: string;
   created_at: string;
