@@ -96,13 +96,13 @@ export default function UserManagement() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-end">
         <div>
           <p className="eyebrow">Administration</p>
-          <h1 className="mt-2 text-4xl font-bold tracking-tight">Users</h1>
-          <p className="mt-2 text-navy-700">{users.length} user{users.length === 1 ? "" : "s"}. Use the arrows to change display order.</p>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-4xl">Users</h1>
+          <p className="mt-2 text-sm text-navy-700 sm:text-base">{users.length} user{users.length === 1 ? "" : "s"}. Use the arrows to change display order.</p>
         </div>
-        <button className="btn-primary" onClick={() => setFormFor("new")}>
+        <button className="btn-primary w-full justify-center sm:w-auto" onClick={() => setFormFor("new")}>
           <Plus className="h-4 w-4" /> New User
         </button>
       </div>

@@ -34,6 +34,14 @@ export function formatPhone(countryCode: string, phone: string): string {
   return `${countryCode} ${phone}`;
 }
 
+/** "2026-11-22" -> "22/11/26" (parsed manually so time zones never shift the day). */
+export function formatShortDate(iso?: string | null): string {
+  if (!iso) return "—";
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return `${pad(d)}/${pad(m)}/${String(y).slice(-2)}`;
+}
+
 export function formatPrintDate(date = new Date()): string {
-  return `${pad(date.getDate())} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${String(date.getFullYear()).slice(-2)}`;
 }

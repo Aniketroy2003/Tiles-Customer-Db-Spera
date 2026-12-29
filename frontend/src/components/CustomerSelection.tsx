@@ -56,7 +56,7 @@ export default function CustomerSelection(props: CustomerSelectionProps) {
         </button>
       )}
 
-      <div className="ml-auto">
+      <div className="w-full sm:ml-auto sm:w-auto [&>button]:w-full sm:[&>button]:w-auto">
         <ExportButton onClick={onExport} loading={exporting} count={selectedCount} />
       </div>
     </div>

@@ -42,6 +42,23 @@
 @page {
   size: A4;
   margin: 14mm;
+  @top-center {
+    content: "";
+  }
+  @top-right {
+    content: "";
+  }
+  @bottom-left {
+    content: "";
+  }
+  @bottom-center {
+    content: "SPERA Vitrified LLP";
+    font-size: 9pt;
+    color: #4b5563;
+  }
+  @bottom-right {
+    content: "";
+  }
 }
 
 @media print {

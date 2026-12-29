@@ -1,6 +1,6 @@
 import type { Call, Customer, Visit } from "../types";
 import { VERDICT_LABELS } from "../utils/constants";
-import { formatDate, formatPhone, formatPrintDate, formatTime } from "../utils/format";
+import { formatPhone, formatPrintDate, formatShortDate, formatTime } from "../utils/format";
 
 interface PrintCustomerProps {
   customer: Customer;
@@ -26,7 +26,7 @@ export default function PrintCustomer({ customer: c, visits, calls }: PrintCusto
     <div className="print-dossier hidden text-black print:block">
       <header className="mb-6 flex items-end justify-between border-b-2 border-black pb-3">
         <div>
-          <h1 className="text-2xl font-bold">TileCRM</h1>
+          <h1 className="text-2xl font-bold">Spera Tiles CRM</h1>
           <p className="text-sm">Customer Dossier</p>
         </div>
         <p className="text-sm">Printed on {formatPrintDate()}</p>
@@ -69,7 +69,7 @@ export default function PrintCustomer({ customer: c, visits, calls }: PrintCusto
             {visits.map((v) => (
               <tr key={v.id} className="border-b border-gray-400 align-top">
                 <td className="py-1.5 pr-2">{v.visit_number}</td>
-                <td className="whitespace-nowrap py-1.5 pr-2">{formatDate(v.visit_date)}</td>
+                <td className="whitespace-nowrap py-1.5 pr-2">{formatShortDate(v.visit_date)}</td>
                 <td className="whitespace-nowrap py-1.5 pr-2">{formatTime(v.visit_time)}</td>
                 <td className="py-1.5 pr-2">{VERDICT_LABELS[v.verdict]}</td>
                 <td className="whitespace-pre-wrap py-1.5 pr-2">{v.remark || "—"}</td>
@@ -101,7 +101,7 @@ export default function PrintCustomer({ customer: c, visits, calls }: PrintCusto
             {calls.map((cl) => (
               <tr key={cl.id} className="border-b border-gray-400 align-top">
                 <td className="py-1.5 pr-2">{cl.call_number}</td>
-                <td className="whitespace-nowrap py-1.5 pr-2">{formatDate(cl.call_date)}</td>
+                <td className="whitespace-nowrap py-1.5 pr-2">{formatShortDate(cl.call_date)}</td>
                 <td className="whitespace-nowrap py-1.5 pr-2">{formatTime(cl.call_time)}</td>
                 <td className="py-1.5 pr-2">{VERDICT_LABELS[cl.verdict]}</td>
                 <td className="whitespace-pre-wrap py-1.5 pr-2">{cl.remark || "—"}</td>
@@ -113,7 +113,7 @@ export default function PrintCustomer({ customer: c, visits, calls }: PrintCusto
       )}
 
       <footer className="mt-8 border-t border-gray-400 pt-2 text-xs">
-        TileCRM — confidential customer record.
+        SPERA Vitrified LLP — confidential customer record.
       </footer>
     </div>
   );

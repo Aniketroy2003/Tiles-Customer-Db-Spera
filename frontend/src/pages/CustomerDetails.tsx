@@ -91,25 +91,25 @@ export default function CustomerDetails() {
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <p className="eyebrow">Customer</p>
-            <h1 className="mt-2 break-words text-3xl font-bold tracking-tight">{c.business_name}</h1>
+            <h1 className="mt-2 break-words text-2xl font-bold tracking-tight sm:text-3xl">{c.business_name}</h1>
             <p className="mt-1 text-navy-500">{c.contact_person}</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link to={`/customers/${c.id}/edit`} className="btn-secondary">
-              <Pencil className="h-4 w-4" /> Edit Customer
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            <Link to={`/customers/${c.id}/edit`} className="btn-secondary justify-center px-3 sm:px-4">
+              <Pencil className="h-4 w-4 shrink-0" /> Edit Customer
             </Link>
-            <button className="btn-secondary" onClick={() => setAdding(true)} disabled={visits.length >= c.max_visits}>
-              <Plus className="h-4 w-4" /> Add Visit
+            <button className="btn-secondary justify-center px-3 sm:px-4" onClick={() => setAdding(true)} disabled={visits.length >= c.max_visits}>
+              <Plus className="h-4 w-4 shrink-0" /> Add Visit
             </button>
-            <button className="btn-secondary" onClick={() => setAddingCall(true)} disabled={calls.length >= c.max_calls}>
-              <Plus className="h-4 w-4" /> Add Call
+            <button className="btn-secondary justify-center px-3 sm:px-4" onClick={() => setAddingCall(true)} disabled={calls.length >= c.max_calls}>
+              <Plus className="h-4 w-4 shrink-0" /> Add Call
             </button>
-            <button className="btn-secondary" onClick={() => window.print()}>
-              <Printer className="h-4 w-4" /> Print Customer
+            <button className="btn-secondary justify-center px-3 sm:px-4" onClick={() => window.print()}>
+              <Printer className="h-4 w-4 shrink-0" /> Print Customer
             </button>
             {isAdmin && (
-              <button className="btn-danger" onClick={() => setConfirmDelete(true)}>
-                <Trash2 className="h-4 w-4" /> Delete Customer
+              <button className="btn-danger col-span-2 justify-center px-3 sm:col-span-1 sm:px-4" onClick={() => setConfirmDelete(true)}>
+                <Trash2 className="h-4 w-4 shrink-0" /> Delete Customer
               </button>
             )}
           </div>
